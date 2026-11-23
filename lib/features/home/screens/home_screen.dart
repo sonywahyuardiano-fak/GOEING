@@ -17,16 +17,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final TextEditingController _fromController = TextEditingController();
   final TextEditingController _toController = TextEditingController();
+  late Future<List<String>> _locationsFuture;
 
   int _selectedPassengers = 2;
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = const TimeOfDay(hour: 6, minute: 30);
 
   @override
+  void initState() {
+    super.initState();
+    _locationsFuture = SupabaseService.instance.getBusLocations();
+  }
+
+  @override
   void dispose() {
     _fromController.dispose();
     _toController.dispose();
     super.dispose();
+  }
+
+  void _reloadLocations() {
+    setState(() {
+      _locationsFuture = SupabaseService.instance.getBusLocations();
+    });
   }
 
   void _showPassengerPicker() {
@@ -204,22 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Column(
                   children: [
-                    _buildTextFieldRow(
-                      icon: Icons.location_on,
-                      iconColor: Colors.black,
-                      label: 'Dari',
-                      hintText: 'Masukkan kota asal (misal: Jakarta)',
-                      controller: _fromController,
-                    ),
-                    const Divider(height: 20, thickness: 0.5),
-
-                    _buildTextFieldRow(
-                      icon: Icons.adjust,
-                      iconColor: Colors.black,
-                      label: 'Ke',
-                      hintText: 'Masukkan kota tujuan (misal: Bandung)',
-                      controller: _toController,
-                    ),
+                    _buildLocationFields(),
                     const Divider(height: 20, thickness: 0.5),
 
                     InkWell(
@@ -327,6 +325,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 45,
                   child: ElevatedButton(
                     onPressed: () {
+                      if (_fromController.text.isEmpty ||
+                          _toController.text.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Pilih kota asal dan tujuan terlebih dahulu.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                       final formattedDate =
                           '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
                       Navigator.push(
@@ -423,17 +432,94 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildTextFieldRow({
+  Widget _buildLocationFields() {
+    return FutureBuilder<List<String>>(
+      future: _locationsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Gagal memuat kota dari Supabase: ${snapshot.error}',
+                style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+              ),
+              TextButton.icon(
+                onPressed: _reloadLocations,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Coba lagi'),
+              ),
+            ],
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Column(
+            children: [
+              _buildLocationDropdownRow(
+                icon: Icons.location_on,
+                label: 'Dari',
+                hintText: 'Memuat kota...',
+                locations: const [],
+                controller: _fromController,
+              ),
+              const Divider(height: 20, thickness: 0.5),
+              _buildLocationDropdownRow(
+                icon: Icons.adjust,
+                label: 'Ke',
+                hintText: 'Memuat kota...',
+                locations: const [],
+                controller: _toController,
+              ),
+            ],
+          );
+        }
+
+        final locations = snapshot.data ?? const <String>[];
+        if (locations.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'Belum ada kota asal atau tujuan pada data bus.',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            _buildLocationDropdownRow(
+              icon: Icons.location_on,
+              label: 'Dari',
+              hintText: 'Pilih kota asal',
+              locations: locations,
+              controller: _fromController,
+            ),
+            const Divider(height: 20, thickness: 0.5),
+            _buildLocationDropdownRow(
+              icon: Icons.adjust,
+              label: 'Ke',
+              hintText: 'Pilih kota tujuan',
+              locations: locations,
+              controller: _toController,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLocationDropdownRow({
     required IconData icon,
-    required Color iconColor,
     required String label,
     required String hintText,
+    required List<String> locations,
     required TextEditingController controller,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 18, color: iconColor),
+        Icon(icon, size: 18, color: Colors.black),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -448,23 +534,43 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 2),
-              TextField(
-                controller: controller,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: hintText,
-                  hintStyle: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade400,
-                    fontWeight: FontWeight.normal,
+              DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: locations.contains(controller.text)
+                      ? controller.text
+                      : null,
+                  isExpanded: true,
+                  hint: Text(
+                    hintText,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey.shade400,
+                      fontWeight: FontWeight.normal,
+                    ),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                  border: InputBorder.none,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                  items: locations
+                      .map(
+                        (location) => DropdownMenuItem<String>(
+                          value: location,
+                          child: Text(
+                            location,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: locations.isEmpty
+                      ? null
+                      : (location) {
+                          setState(() {
+                            controller.text = location ?? '';
+                          });
+                        },
                 ),
               ),
             ],

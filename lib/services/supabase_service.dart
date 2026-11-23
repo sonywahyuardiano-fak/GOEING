@@ -298,6 +298,30 @@ class SupabaseService {
     return (data as List).map((json) => BusModel.fromJson(json)).toList();
   }
 
+  /// Fetch the unique origin and destination cities from the bus table.
+  Future<List<String>> getBusLocations() async {
+    final rows = await client.from('bus').select('asal, tujuan');
+    final locations = <String, String>{};
+
+    void addLocation(String value) {
+      final location = value.trim();
+      if (location.isNotEmpty) {
+        locations.putIfAbsent(location.toLowerCase(), () => location);
+      }
+    }
+
+    for (final row in rows) {
+      addLocation(row['asal']?.toString() ?? '');
+      addLocation(row['tujuan']?.toString() ?? '');
+    }
+
+    final sortedLocations = locations.values.toList()
+      ..sort(
+        (first, second) => first.toLowerCase().compareTo(second.toLowerCase()),
+      );
+    return sortedLocations;
+  }
+
   /// Create a new bus and automatically generate seats
   Future<BusModel> addBus({
     required String nomorBus,
