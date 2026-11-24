@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/bus_model.dart';
 import '../../../models/seat_model.dart';
 import '../../../services/supabase_service.dart';
+import '../../../utils/app_routes.dart';
 
 class AdminSeatLayoutScreen extends StatefulWidget {
   final BusModel? bus;
@@ -45,7 +46,10 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengubah status kursi: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Gagal mengubah status kursi: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -75,8 +79,14 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, color: Color(0xFF3B6291)),
+                    onPressed: () => navigateBack(
+                      context,
+                      fallbackRoute: AppRoutes.adminBusList,
+                    ),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: Color(0xFF3B6291),
+                    ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -105,12 +115,20 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
                 ),
                 child: Row(
                   children: const [
-                    Icon(Icons.touch_app_outlined, size: 20, color: Color(0xFF5188B1)),
+                    Icon(
+                      Icons.touch_app_outlined,
+                      size: 20,
+                      color: Color(0xFF5188B1),
+                    ),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Ketuk pada kotak kursi untuk mengubah status (Tersedia / Terisi). Perubahan tersimpan otomatis realtime ke database.',
-                        style: TextStyle(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.w500),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -120,9 +138,12 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
 
               // Denah Kursi Realtime
               StreamBuilder<List<SeatModel>>(
-                stream: SupabaseService.instance.streamSeats(_currentBus!.idBus),
+                stream: SupabaseService.instance.streamSeats(
+                  _currentBus!.idBus,
+                ),
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
 
@@ -135,17 +156,17 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
                       child: Column(
                         children: [
                           for (var r in _rows) ...[
-                            _buildSeatRow(
-                              ['1$r', '2$r', '', '3$r', '4$r'],
-                              seatMap,
-                            ),
+                            _buildSeatRow([
+                              '1$r',
+                              '2$r',
+                              '',
+                              '3$r',
+                              '4$r',
+                            ], seatMap),
                             const SizedBox(height: 16),
                           ],
                           // Baris Ekstra 4H
-                          _buildSeatRow(
-                            ['', '', '', '', '4H'],
-                            seatMap,
-                          ),
+                          _buildSeatRow(['', '', '', '', '4H'], seatMap),
                         ],
                       ),
                     ),
@@ -156,7 +177,10 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
 
               // Legend
               Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 20,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF9FAFC),
                   borderRadius: BorderRadius.circular(16),
@@ -165,8 +189,15 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildLegendItem(Colors.white, 'Tersedia (Available)', hasBorder: true),
-                    _buildLegendItem(const Color(0xFF1F3553), 'Terisi (Reserved)'),
+                    _buildLegendItem(
+                      Colors.white,
+                      'Tersedia (Available)',
+                      hasBorder: true,
+                    ),
+                    _buildLegendItem(
+                      const Color(0xFF1F3553),
+                      'Terisi (Reserved)',
+                    ),
                   ],
                 ),
               ),
@@ -200,7 +231,9 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
                 color: isAvailable ? Colors.white : const Color(0xFF1F3553),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: isAvailable ? const Color(0xFFB0BEC5) : const Color(0xFF1F3553),
+                  color: isAvailable
+                      ? const Color(0xFFB0BEC5)
+                      : const Color(0xFF1F3553),
                   width: 1.5,
                 ),
                 boxShadow: [
@@ -236,13 +269,19 @@ class _AdminSeatLayoutScreenState extends State<AdminSeatLayoutScreen> {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(4),
-            border: hasBorder ? Border.all(color: const Color(0xFFB0BEC5), width: 1.5) : null,
+            border: hasBorder
+                ? Border.all(color: const Color(0xFFB0BEC5), width: 1.5)
+                : null,
           ),
         ),
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
         ),
       ],
     );

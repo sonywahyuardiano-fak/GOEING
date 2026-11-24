@@ -136,7 +136,10 @@ class _AdminBusListScreenState extends State<AdminBusListScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => navigateBack(
+                      context,
+                      fallbackRoute: AppRoutes.adminHome,
+                    ),
                     icon: const Icon(
                       Icons.arrow_back,
                       color: Color(0xFF5188B1),

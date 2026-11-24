@@ -19,6 +19,7 @@ import '../features/home/screens/booking_success_screen.dart';
 import '../features/home/screens/bus_detail_screen.dart' as home_bus;
 import '../features/home/screens/choose_seat_screen.dart';
 import '../features/home/screens/complete_booking_screen.dart';
+import '../features/home/screens/customer_service_screen.dart';
 import '../features/home/screens/detail_payment_screen.dart';
 import '../features/home/screens/history_screen.dart';
 import '../features/home/screens/home_screen.dart';
@@ -53,6 +54,8 @@ Route<dynamic>? buildAppRoute(RouteSettings settings) {
       builder = (_) => const HistoryScreen();
     case AppRoutes.account:
       builder = (_) => const AccountScreen();
+    case AppRoutes.customerService:
+      builder = (_) => const CustomerServiceScreen();
     case AppRoutes.searchResults:
       builder = (_) => SearchResultScreen(
         initialFrom: args['initialFrom'] as String?,

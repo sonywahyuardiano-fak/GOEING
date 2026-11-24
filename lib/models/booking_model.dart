@@ -10,6 +10,8 @@ class BookingModel {
   final DateTime? tanggalPesan;
   final String statusPemesanan;
   final String? nomorKursi;
+  final String? refundReason;
+  final String? refundChannel;
   final BusModel? bus;
   final UserModel? user;
 
@@ -22,6 +24,8 @@ class BookingModel {
     this.tanggalPesan,
     this.statusPemesanan = 'Paid',
     this.nomorKursi,
+    this.refundReason,
+    this.refundChannel,
     this.bus,
     this.user,
   });
@@ -32,12 +36,15 @@ class BookingModel {
       userId: json['user_id']?.toString() ?? '',
       busId: json['bus_id']?.toString() ?? '',
       jumlahKursi: int.tryParse(json['jumlah_kursi']?.toString() ?? '1') ?? 1,
-      totalPembayaran: double.tryParse(json['total_pembayaran']?.toString() ?? '0') ?? 0.0,
+      totalPembayaran:
+          double.tryParse(json['total_pembayaran']?.toString() ?? '0') ?? 0.0,
       tanggalPesan: json['tanggal_pesan'] != null
           ? DateTime.tryParse(json['tanggal_pesan'].toString())
           : null,
       statusPemesanan: json['status_pemesanan']?.toString() ?? 'Paid',
       nomorKursi: json['nomor_kursi']?.toString(),
+      refundReason: json['refund_reason']?.toString(),
+      refundChannel: json['refund_channel']?.toString(),
       bus: json['bus'] != null && json['bus'] is Map<String, dynamic>
           ? BusModel.fromJson(json['bus'])
           : null,
@@ -60,6 +67,12 @@ class BookingModel {
     }
     if (nomorKursi != null && nomorKursi!.isNotEmpty) {
       map['nomor_kursi'] = nomorKursi;
+    }
+    if (refundReason != null && refundReason!.isNotEmpty) {
+      map['refund_reason'] = refundReason;
+    }
+    if (refundChannel != null && refundChannel!.isNotEmpty) {
+      map['refund_channel'] = refundChannel;
     }
     return map;
   }

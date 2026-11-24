@@ -107,7 +107,8 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () =>
+                        navigateBack(context, fallbackRoute: AppRoutes.welcome),
                     icon: const Icon(
                       Icons.arrow_back,
                       color: Color(0xFF5188B1),

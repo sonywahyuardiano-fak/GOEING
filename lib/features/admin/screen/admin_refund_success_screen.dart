@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../utils/app_routes.dart';
+import 'admin_home_screen.dart';
 
 class AdminRefundSuccessScreen extends StatelessWidget {
   const AdminRefundSuccessScreen({super.key});
@@ -32,7 +34,11 @@ class AdminRefundSuccessScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: const Center(
-                            child: Icon(Icons.directions_bus, size: 70, color: Color(0xFF3B6291)),
+                            child: Icon(
+                              Icons.directions_bus,
+                              size: 70,
+                              color: Color(0xFF3B6291),
+                            ),
                           ),
                         );
                       },
@@ -65,8 +71,14 @@ class AdminRefundSuccessScreen extends StatelessWidget {
                   height: 52,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Kembali ke halaman beranda admin (AdminHomeScreen) dengan membersihkan rute di atasnya
-                      Navigator.popUntil(context, (route) => route.isFirst);
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        AppPageRoute(
+                          name: AppRoutes.adminHome,
+                          builder: (context) => const AdminHomeScreen(),
+                        ),
+                        (route) => false,
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF3B6291),

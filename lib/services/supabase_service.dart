@@ -497,6 +497,8 @@ class SupabaseService {
                     : null,
                 statusPemesanan: b['status_pemesanan']?.toString() ?? 'Paid',
                 nomorKursi: b['nomor_kursi']?.toString(),
+                refundReason: b['refund_reason']?.toString(),
+                refundChannel: b['refund_channel']?.toString(),
                 bus: bus,
               ),
             );
@@ -551,6 +553,8 @@ class SupabaseService {
                     : null,
                 statusPemesanan: b['status_pemesanan']?.toString() ?? 'Paid',
                 nomorKursi: b['nomor_kursi']?.toString(),
+                refundReason: b['refund_reason']?.toString(),
+                refundChannel: b['refund_channel']?.toString(),
                 bus: bus,
                 user: user,
               ),
@@ -652,11 +656,15 @@ class SupabaseService {
     String newStatus, {
     String? busId,
     String? seatNumbers,
+    String? refundReason,
+    String? refundChannel,
   }) async {
-    await client
-        .from('booking')
-        .update({'status_pemesanan': newStatus})
-        .eq('id_booking', idBooking);
+    final updates = <String, dynamic>{
+      'status_pemesanan': newStatus,
+      if (refundReason != null) 'refund_reason': refundReason,
+      if (refundChannel != null) 'refund_channel': refundChannel,
+    };
+    await client.from('booking').update(updates).eq('id_booking', idBooking);
 
     // If refund is approved, release the seats back to 'available'
     if (newStatus == 'Refund Disetujui' &&

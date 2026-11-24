@@ -121,6 +121,10 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
     }
   }
 
+  void _goBack() {
+    navigateBack(context, fallbackRoute: AppRoutes.home);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -135,7 +139,7 @@ class _SearchResultScreenState extends State<SearchResultScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: _goBack,
                     icon: const Icon(
                       Icons.arrow_back,
                       color: Color(0xFF5188B1),

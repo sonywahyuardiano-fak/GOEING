@@ -26,6 +26,8 @@ class _RefundScreenState extends State<RefundScreen> {
       await SupabaseService.instance.updateBookingStatus(
         widget.booking!.idBooking,
         'Refund Diproses',
+        refundReason: _selectedReason,
+        refundChannel: _selectedRefundChannel,
       );
 
       if (!mounted) return;
@@ -68,7 +70,8 @@ class _RefundScreenState extends State<RefundScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               IconButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () =>
+                    navigateBack(context, fallbackRoute: AppRoutes.home),
                 icon: const Icon(Icons.arrow_back, color: Color(0xFF5188B1)),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/report_model.dart';
 import '../../../services/supabase_service.dart';
+import '../../../utils/app_routes.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -72,14 +73,19 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Laporan baru berhasil dicetak dan disimpan ke database!'),
+          content: Text(
+            'Laporan baru berhasil dicetak dan disimpan ke database!',
+          ),
           backgroundColor: Colors.green,
         ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mencetak laporan: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Gagal mencetak laporan: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     } finally {
       if (mounted) setState(() => _isCreatingReport = false);
@@ -108,8 +114,14 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, color: Color(0xFF3B6291)),
+                    onPressed: () => navigateBack(
+                      context,
+                      fallbackRoute: AppRoutes.adminHome,
+                    ),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: Color(0xFF3B6291),
+                    ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -139,11 +151,19 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   children: [
                     Row(
                       children: const [
-                        Icon(Icons.calendar_month, size: 18, color: Color(0xFFD97706)),
+                        Icon(
+                          Icons.calendar_month,
+                          size: 18,
+                          color: Color(0xFFD97706),
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Parameter Periode Laporan',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
                         ),
                       ],
                     ),
@@ -179,11 +199,23 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('• periode_awal',
-                                    style: TextStyle(fontSize: 10, color: Color(0xFFD97706), fontWeight: FontWeight.bold)),
+                                const Text(
+                                  '• periode_awal',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFFD97706),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
-                                Text(startStr,
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                Text(
+                                  startStr,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black87,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -200,11 +232,23 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('• periode_akhir',
-                                    style: TextStyle(fontSize: 10, color: Color(0xFFD97706), fontWeight: FontWeight.bold)),
+                                const Text(
+                                  '• periode_akhir',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFFD97706),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
-                                Text(endStr,
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                Text(
+                                  endStr,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black87,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -233,7 +277,11 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   children: [
                     const Text(
                       'TOTAL PENDAPATAN (TOTAL_BAYAR)',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white70),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white70,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     _isLoadingRevenue
@@ -267,11 +315,16 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text(
                           'Cetak & Simpan Laporan ke Supabase',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1F3553),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -280,14 +333,19 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
               // Daftar Riwayat Laporan Tercetak dari Supabase
               const Text(
                 'Riwayat Laporan Tercetak (Tabel report Supabase)',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black87),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
               const SizedBox(height: 10),
 
               StreamBuilder<List<ReportModel>>(
                 stream: SupabaseService.instance.streamReports(),
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
 
@@ -300,7 +358,9 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                         color: const Color(0xFFF9FAFC),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text('Belum ada riwayat laporan tercetak di tabel report.'),
+                      child: const Text(
+                        'Belum ada riwayat laporan tercetak di tabel report.',
+                      ),
                     );
                   }
 
@@ -311,7 +371,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     separatorBuilder: (ctx, idx) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final r = reports[index];
-                      final cetakStr = r.tanggalCetak?.toString().split('.').first ?? '-';
+                      final cetakStr =
+                          r.tanggalCetak?.toString().split('.').first ?? '-';
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -327,16 +388,26 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                               children: [
                                 Text(
                                   'Periode: ${r.periodeAwal} s/d ${r.periodeAkhir}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Dicetak pada: $cetakStr',
-                                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.grey.shade600,
+                                  ),
                                 ),
                               ],
                             ),
-                            const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                            const Icon(
+                              Icons.check_circle,
+                              color: Colors.green,
+                              size: 20,
+                            ),
                           ],
                         ),
                       );

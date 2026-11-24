@@ -111,7 +111,8 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () =>
+                        navigateBack(context, fallbackRoute: AppRoutes.home),
                     icon: const Icon(
                       Icons.arrow_back,
                       color: Color(0xFF5188B1),

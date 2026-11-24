@@ -186,7 +186,10 @@ class _AdminAddEditBusScreenState extends State<AdminAddEditBusScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () => navigateBack(
+                        context,
+                        fallbackRoute: AppRoutes.adminBusList,
+                      ),
                       icon: const Icon(
                         Icons.arrow_back,
                         color: Color(0xFF5188B1),

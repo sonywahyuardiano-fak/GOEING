@@ -3,6 +3,7 @@ import '../../../utils/app_routes.dart';
 import '../../home/screens/search_result_screen.dart';
 import '../../home/screens/history_screen.dart';
 import '../../home/screens/account_screen.dart';
+import 'customer_service_screen.dart';
 import '../../../services/supabase_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -82,7 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () =>
+                  navigateBack(context, fallbackRoute: AppRoutes.home),
               child: const Text('Batal'),
             ),
             ElevatedButton(
@@ -142,10 +144,35 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  height: 35,
-                  fit: BoxFit.contain,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 48),
+                    Expanded(
+                      child: Center(
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          height: 35,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Customer Service',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          AppPageRoute(
+                            name: AppRoutes.customerService,
+                            builder: (context) => const CustomerServiceScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.support_agent,
+                        color: Color(0xFF3B6291),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 15),

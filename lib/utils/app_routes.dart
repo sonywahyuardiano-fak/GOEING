@@ -11,6 +11,7 @@ class AppRoutes {
   static const home = '/home';
   static const history = '/history';
   static const account = '/account';
+  static const customerService = '/customer-service';
   static const searchResults = '/search-results';
   static const busDetail = '/bus-detail';
   static const chooseSeat = '/choose-seat';
@@ -40,6 +41,15 @@ class AppPageRoute<T> extends MaterialPageRoute<T> {
   }) : super(
          settings: RouteSettings(name: name, arguments: arguments),
        );
+}
+
+void navigateBack(BuildContext context, {required String fallbackRoute}) {
+  final navigator = Navigator.of(context);
+  if (navigator.canPop()) {
+    navigator.pop();
+  } else {
+    navigator.pushReplacementNamed(fallbackRoute);
+  }
 }
 
 Map<String, dynamic> busRouteData(BusModel? bus) {

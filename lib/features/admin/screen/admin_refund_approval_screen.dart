@@ -113,7 +113,10 @@ class _AdminRefundApprovalScreenState extends State<AdminRefundApprovalScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => navigateBack(
+                      context,
+                      fallbackRoute: AppRoutes.adminHome,
+                    ),
                     icon: const Icon(
                       Icons.arrow_back,
                       color: Color(0xFF3B6291),
@@ -278,6 +281,12 @@ class _AdminRefundApprovalScreenState extends State<AdminRefundApprovalScreen> {
     final busName = bus?.nomorBus ?? 'Bus';
     final totalPayment = booking.totalPembayaran;
     final refundAmount = totalPayment * 0.8;
+    final refundReason = booking.refundReason?.trim().isNotEmpty == true
+        ? booking.refundReason!.trim()
+        : 'Belum dicatat';
+    final refundChannel = booking.refundChannel?.trim().isNotEmpty == true
+        ? booking.refundChannel!.trim()
+        : 'Belum dicatat';
 
     final refundStr =
         'IDR ${refundAmount.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
@@ -347,6 +356,36 @@ class _AdminRefundApprovalScreenState extends State<AdminRefundApprovalScreen> {
           Text(
             'Armada: $busName | Kursi: ${booking.nomorKursi ?? '-'}',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.orange.shade50,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.orange.shade200),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Alasan Pengajuan Refund',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(refundReason, style: const TextStyle(fontSize: 12)),
+                const SizedBox(height: 6),
+                Text(
+                  'Kanal pengembalian: $refundChannel',
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
 
