@@ -17,6 +17,16 @@ class SupabaseService {
   // Track the logged in user profile
   UserModel? currentUser;
 
+  static bool _isNetworkError(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('socketexception') ||
+        message.contains('failed host lookup') ||
+        message.contains('no address associated') ||
+        message.contains('network is unreachable') ||
+        message.contains('connection failed') ||
+        message.contains('clientexception');
+  }
+
   // ===================== AUTHENTICATION =====================
 
   /// Log in with email and password
@@ -136,6 +146,12 @@ class SupabaseService {
       }
     } catch (e) {
       if (e.toString().contains('Email ini sudah terdaftar')) rethrow;
+      if (_isNetworkError(e)) {
+        throw Exception(
+          'Tidak dapat terhubung ke server. Periksa koneksi internet atau DNS perangkat.',
+        );
+      }
+      rethrow;
     }
 
     // 2. Also register in Supabase Auth (if possible)
@@ -149,6 +165,11 @@ class SupabaseService {
       createdId = authRes.user?.id;
     } catch (e) {
       debugPrint('Supabase Auth signup notice: $e');
+      if (_isNetworkError(e)) {
+        throw Exception(
+          'Tidak dapat terhubung ke server. Periksa koneksi internet atau DNS perangkat.',
+        );
+      }
     }
 
     // 3. Insert into public.users table
@@ -163,11 +184,21 @@ class SupabaseService {
       newUserData['id_user'] = createdId;
     }
 
-    final insertRes = await client
-        .from('users')
-        .insert(newUserData)
-        .select()
-        .single();
+    late final Map<String, dynamic> insertRes;
+    try {
+      insertRes = await client
+          .from('users')
+          .insert(newUserData)
+          .select()
+          .single();
+    } catch (error) {
+      if (_isNetworkError(error)) {
+        throw Exception(
+          'Tidak dapat terhubung ke server. Periksa koneksi internet atau DNS perangkat.',
+        );
+      }
+      rethrow;
+    }
 
     currentUser = UserModel.fromJson(insertRes);
     await _persistCurrentUser();
@@ -661,8 +692,8 @@ class SupabaseService {
   }) async {
     final updates = <String, dynamic>{
       'status_pemesanan': newStatus,
-      if (refundReason != null) 'refund_reason': refundReason,
-      if (refundChannel != null) 'refund_channel': refundChannel,
+      'refund_reason': ?refundReason,
+      'refund_channel': ?refundChannel,
     };
     await client.from('booking').update(updates).eq('id_booking', idBooking);
 
