@@ -48,7 +48,7 @@ class RefundSuccessScreen extends StatelessWidget {
 
               // Judul Konfirmasi Sukses Refund
               const Text(
-                'Refund Berhasil!',
+                'Pengajuan Refund Berhasil!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 26,
