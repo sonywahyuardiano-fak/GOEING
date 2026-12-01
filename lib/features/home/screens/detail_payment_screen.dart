@@ -26,6 +26,7 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
   final _cardNumberController = TextEditingController(
     text: '4890 2345 6789 1234',
   );
+  final _gopayPhoneController = TextEditingController(text: '081234567890');
   final _expMonthController = TextEditingController(text: '08');
   final _expYearController = TextEditingController(text: '2028');
   final _cardHolderController = TextEditingController();
@@ -33,16 +34,22 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
 
   bool _isProcessing = false;
 
+  bool get _isGoPay => widget.paymentMethod.toLowerCase().contains('gopay');
+
   @override
   void initState() {
     super.initState();
     final user = SupabaseService.instance.currentUser;
     _cardHolderController.text = user?.namaLengkap ?? 'Penumpang';
+    if (user?.nomorHp != null && user!.nomorHp!.trim().isNotEmpty) {
+      _gopayPhoneController.text = user.nomorHp!.trim();
+    }
   }
 
   @override
   void dispose() {
     _cardNumberController.dispose();
+    _gopayPhoneController.dispose();
     _expMonthController.dispose();
     _expYearController.dispose();
     _cardHolderController.dispose();
@@ -60,8 +67,19 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
 
     setState(() => _isProcessing = true);
     try {
-      final detail =
-          '${widget.paymentMethod}: ${_cardNumberController.text.trim()} a/n ${_cardHolderController.text.trim()}';
+      final accountOrPhone = _isGoPay
+          ? (_gopayPhoneController.text.trim().isEmpty
+                ? '081234567890'
+                : _gopayPhoneController.text.trim())
+          : (_cardNumberController.text.trim().isEmpty
+                ? '4890 2345 6789 1234'
+                : _cardNumberController.text.trim());
+      final holder = _cardHolderController.text.trim().isEmpty
+          ? 'Penumpang'
+          : _cardHolderController.text.trim();
+
+      // Dummy payment: selalu sukses berapapun saldonya
+      final detail = '${widget.paymentMethod}: $accountOrPhone a/n $holder';
 
       await SupabaseService.instance.createBookingAndPayment(
         busId: widget.bus!.idBus,
@@ -193,9 +211,11 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Card Number / Account Number',
-                      style: TextStyle(
+                    Text(
+                      _isGoPay
+                          ? 'Nomor HP GoPay'
+                          : 'Card Number / Account Number',
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
@@ -203,9 +223,12 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
                     ),
                     const SizedBox(height: 8),
                     TextField(
-                      controller: _cardNumberController,
-                      keyboardType: TextInputType.number,
+                      controller: _isGoPay
+                          ? _gopayPhoneController
+                          : _cardNumberController,
+                      keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
+                        hintText: _isGoPay ? '0812xxxxxxxx' : null,
                         filled: true,
                         fillColor: const Color(0xFFF4F5F7),
                         contentPadding: const EdgeInsets.symmetric(
@@ -218,63 +241,65 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
 
-                    const Text(
-                      'Expiration Date',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                    if (!_isGoPay) ...[
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Expiration Date',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _expMonthController,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: const Color(0xFFF4F5F7),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: _expYearController,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: const Color(0xFFF4F5F7),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _expMonthController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: const Color(0xFFF4F5F7),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: _expYearController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: const Color(0xFFF4F5F7),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
 
-                    const Text(
-                      'Card Holder / Atas Nama',
-                      style: TextStyle(
+                    const SizedBox(height: 16),
+                    Text(
+                      _isGoPay ? 'Nama Akun GoPay' : 'Card Holder / Atas Nama',
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
@@ -296,37 +321,39 @@ class _DetailPaymentScreenState extends State<DetailPaymentScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
 
-                    const Text(
-                      'CVV / Security Code',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                    if (!_isGoPay) ...[
+                      const SizedBox(height: 16),
+                      const Text(
+                        'CVV / Security Code',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: 140,
-                      child: TextField(
-                        controller: _cvvController,
-                        obscureText: true,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: const Color(0xFFF4F5F7),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: 140,
+                        child: TextField(
+                          controller: _cvvController,
+                          obscureText: true,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: const Color(0xFFF4F5F7),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

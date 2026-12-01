@@ -18,6 +18,48 @@ class _RefundScreenState extends State<RefundScreen> {
   String _selectedRefundChannel = 'GoPay (Kanal Asal)';
   bool _isSubmitting = false;
 
+  double _resolveRefundPercentage(BookingModel? booking) {
+    final bus = booking?.bus;
+    if (bus == null || bus.tanggal.trim().isEmpty) {
+      return 0.8; // Default H-2 (80%) jika tanggal bus belum ada
+    }
+
+    try {
+      final datePart = DateTime.tryParse(bus.tanggal.trim());
+      if (datePart == null) return 0.8;
+
+      var departure = DateTime(
+        datePart.year,
+        datePart.month,
+        datePart.day,
+        8,
+        0,
+      );
+      final timeMatch = RegExp(
+        r'(\d{1,2})[:.](\d{2})',
+      ).firstMatch(bus.waktu);
+      if (timeMatch != null) {
+        final hour = int.tryParse(timeMatch.group(1) ?? '8') ?? 8;
+        final minute = int.tryParse(timeMatch.group(2) ?? '0') ?? 0;
+        departure = DateTime(
+          datePart.year,
+          datePart.month,
+          datePart.day,
+          hour,
+          minute,
+        );
+      }
+
+      final diffHours = departure.difference(DateTime.now()).inHours;
+      if (diffHours >= 48) return 0.8;
+      if (diffHours >= 24) return 0.5;
+      if (diffHours < 12) return 0.0;
+      return 0.5;
+    } catch (_) {
+      return 0.8;
+    }
+  }
+
   Future<void> _submitRefund() async {
     if (widget.booking == null) return;
 
@@ -26,8 +68,11 @@ class _RefundScreenState extends State<RefundScreen> {
       await SupabaseService.instance.updateBookingStatus(
         widget.booking!.idBooking,
         'Refund Diproses',
+        busId: widget.booking!.busId,
+        seatNumbers: widget.booking!.nomorKursi,
         refundReason: _selectedReason,
         refundChannel: _selectedRefundChannel,
+        releaseSeats: false,
       );
 
       if (!mounted) return;
@@ -53,7 +98,9 @@ class _RefundScreenState extends State<RefundScreen> {
   Widget build(BuildContext context) {
     final booking = widget.booking;
     final totalPayment = booking?.totalPembayaran ?? 200000.0;
-    final refundAmount = totalPayment * 0.8; // 80% default policy
+    final refundPercentage = _resolveRefundPercentage(booking);
+    final refundPercentLabel = '${(refundPercentage * 100).toStringAsFixed(0)}%';
+    final refundAmount = totalPayment * refundPercentage;
     final refundStr =
         'IDR ${refundAmount.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
     final totalStr =
@@ -207,17 +254,19 @@ class _RefundScreenState extends State<RefundScreen> {
                     const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text(
-                          'Persentase Kebijakan (H-2):',
+                      children: [
+                        const Text(
+                          'Persentase Kebijakan:',
                           style: TextStyle(fontSize: 13, color: Colors.black54),
                         ),
                         Text(
-                          '80%',
+                          refundPercentLabel,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                            color: refundPercentage > 0
+                                ? Colors.green
+                                : Colors.red,
                           ),
                         ),
                       ],

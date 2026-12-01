@@ -83,7 +83,6 @@ class SupabaseService {
 
       final authUser = authRes.user;
       if (authUser != null) {
-        // Try to fetch profile from users table by email or id
         try {
           final res = await client
               .from('users')
@@ -98,7 +97,6 @@ class SupabaseService {
           }
         } catch (_) {}
 
-        // Fallback create user profile from Auth
         final metadata = authUser.userMetadata ?? {};
         currentUser = UserModel(
           idUser: authUser.id,
@@ -134,7 +132,6 @@ class SupabaseService {
   }) async {
     final cleanEmail = email.trim().toLowerCase();
 
-    // 1. Check if email already exists in users table
     try {
       final existing = await client
           .from('users')
@@ -154,7 +151,6 @@ class SupabaseService {
       rethrow;
     }
 
-    // 2. Also register in Supabase Auth (if possible)
     String? createdId;
     try {
       final authRes = await client.auth.signUp(
@@ -172,7 +168,6 @@ class SupabaseService {
       }
     }
 
-    // 3. Insert into public.users table
     final newUserData = {
       'nama_lengkap': namaLengkap,
       'email': cleanEmail,
@@ -298,7 +293,6 @@ class SupabaseService {
 
   // ===================== BUS (CRUD & REALTIME) =====================
 
-  /// Realtime stream of all buses
   Stream<List<BusModel>> streamBuses() {
     return client
         .from('bus')
@@ -307,7 +301,6 @@ class SupabaseService {
         .map((data) => data.map((json) => BusModel.fromJson(json)).toList());
   }
 
-  /// Fetch buses once (optional filters)
   Future<List<BusModel>> getBuses({
     String? asal,
     String? tujuan,
@@ -329,7 +322,6 @@ class SupabaseService {
     return (data as List).map((json) => BusModel.fromJson(json)).toList();
   }
 
-  /// Fetch the unique origin and destination cities from the bus table.
   Future<List<String>> getBusLocations() async {
     final rows = await client.from('bus').select('asal, tujuan');
     final locations = <String, String>{};
@@ -353,7 +345,6 @@ class SupabaseService {
     return sortedLocations;
   }
 
-  /// Create a new bus and automatically generate seats
   Future<BusModel> addBus({
     required String nomorBus,
     required String asal,
@@ -375,14 +366,10 @@ class SupabaseService {
 
     final inserted = await client.from('bus').insert(busData).select().single();
     final newBus = BusModel.fromJson(inserted);
-
-    // Auto-generate 28 default seats for this bus
     await generateSeatsForBus(newBus.idBus);
-
     return newBus;
   }
 
-  /// Update existing bus
   Future<void> updateBus({
     required String idBus,
     required String nomorBus,
@@ -407,14 +394,12 @@ class SupabaseService {
         .eq('id_bus', idBus);
   }
 
-  /// Delete a bus
   Future<void> deleteBus(String idBus) async {
     await client.from('bus').delete().eq('id_bus', idBus);
   }
 
   // ===================== KURSI / SEATS (REALTIME & CRUD) =====================
 
-  /// Realtime stream of seats for a specific bus
   Stream<List<SeatModel>> streamSeats(String idBus) {
     return client
         .from('kursi')
@@ -424,7 +409,6 @@ class SupabaseService {
         .map((data) => data.map((json) => SeatModel.fromJson(json)).toList());
   }
 
-  /// Fetch seats for a bus
   Future<List<SeatModel>> getSeats(String idBus) async {
     final data = await client
         .from('kursi')
@@ -435,7 +419,6 @@ class SupabaseService {
     return (data as List).map((json) => SeatModel.fromJson(json)).toList();
   }
 
-  /// Toggle or update seat status ('available' <-> 'reserved')
   Future<void> updateSeatStatus(String idKursi, String newStatus) async {
     await client
         .from('kursi')
@@ -443,54 +426,36 @@ class SupabaseService {
         .eq('id_kursi', idKursi);
   }
 
-  /// Auto-generate standard seats for a bus (Rows A through G with 1,2,3,4 + 4H = 29 seats)
-  Future<void> generateSeatsForBus(String idBus) async {
-    // Check if seats already exist
-    final existing = await client
-        .from('kursi')
-        .select('id_kursi')
-        .eq('id_bus', idBus)
-        .limit(1);
+ Future<void> generateSeatsForBus(String idBus) async {
+  final existing = await client
+      .from('kursi')
+      .select('id_kursi')
+      .eq('id_bus', idBus)
+      .limit(1);
 
-    if (existing.isNotEmpty) return;
+  if (existing.isNotEmpty) return;
 
-    final rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-    final seatsToInsert = <Map<String, dynamic>>[];
+  final rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
-    for (var r in rows) {
-      seatsToInsert.add({
+  for (var r in rows) {
+    for (var col in ['1', '2', '3', '4']) {
+      await client.from('kursi').insert({
         'id_bus': idBus,
-        'nomor_kursi': '1$r',
-        'status_kursi': 'available',
-      });
-      seatsToInsert.add({
-        'id_bus': idBus,
-        'nomor_kursi': '2$r',
-        'status_kursi': 'available',
-      });
-      seatsToInsert.add({
-        'id_bus': idBus,
-        'nomor_kursi': '3$r',
-        'status_kursi': 'available',
-      });
-      seatsToInsert.add({
-        'id_bus': idBus,
-        'nomor_kursi': '4$r',
+        'nomor_kursi': '$col$r',
         'status_kursi': 'available',
       });
     }
-    seatsToInsert.add({
-      'id_bus': idBus,
-      'nomor_kursi': '4H',
-      'status_kursi': 'available',
-    });
-
-    await client.from('kursi').insert(seatsToInsert);
   }
+
+  await client.from('kursi').insert({
+    'id_bus': idBus,
+    'nomor_kursi': '4H',
+    'status_kursi': 'available',
+  });
+}
 
   // ===================== BOOKING & PAYMENTS =====================
 
-  /// Realtime stream of user bookings
   Stream<List<BookingModel>> streamUserBookings(String userId) {
     return client
         .from('booking')
@@ -538,7 +503,6 @@ class SupabaseService {
         });
   }
 
-  /// Realtime stream of all bookings (for Admin)
   Stream<List<BookingModel>> streamAllBookings() {
     return client
         .from('booking')
@@ -595,7 +559,7 @@ class SupabaseService {
         });
   }
 
-  /// Complete Booking and Payment
+  /// Complete Dummy Booking and Payment (always succeeds regardless of balance)
   Future<BookingModel> createBookingAndPayment({
     required String busId,
     required List<String> seatNumbers,
@@ -608,7 +572,6 @@ class SupabaseService {
       throw Exception('Sesi login tidak valid. Silakan login kembali.');
     }
 
-    // 1. Insert into booking (menggunakan status 'PAID' sesuai check constraint database)
     final bookingPayload = <String, dynamic>{
       'user_id': userId,
       'bus_id': busId,
@@ -617,7 +580,6 @@ class SupabaseService {
       'status_pemesanan': 'PAID',
     };
 
-    // Include nomor_kursi if column exists or try with it
     try {
       bookingPayload['nomor_kursi'] = seatNumbers.join(', ');
       final insertedBooking = await client
@@ -628,7 +590,6 @@ class SupabaseService {
 
       final booking = BookingModel.fromJson(insertedBooking);
 
-      // 2. Insert into payments (menggunakan status 'SUCCESS' sesuai check constraint database)
       await client.from('payments').insert({
         'id_booking': booking.idBooking,
         'metode_pembayaran': paymentMethod,
@@ -637,7 +598,6 @@ class SupabaseService {
         'status_bayar': 'SUCCESS',
       });
 
-      // 3. Mark the seats as reserved
       for (var seatNo in seatNumbers) {
         await client
             .from('kursi')
@@ -648,7 +608,6 @@ class SupabaseService {
 
       return booking;
     } catch (e) {
-      // If error is about nomor_kursi column, retry without it
       if (e.toString().contains('nomor_kursi')) {
         bookingPayload.remove('nomor_kursi');
         final insertedBooking = await client
@@ -689,18 +648,20 @@ class SupabaseService {
     String? seatNumbers,
     String? refundReason,
     String? refundChannel,
+    bool releaseSeats = false,
   }) async {
     final updates = <String, dynamic>{
       'status_pemesanan': newStatus,
-      'refund_reason': ?refundReason,
-      'refund_channel': ?refundChannel,
+      if (refundReason != null) 'refund_reason': refundReason,
+      if (refundChannel != null) 'refund_channel': refundChannel,
     };
     await client.from('booking').update(updates).eq('id_booking', idBooking);
 
-    // If refund is approved, release the seats back to 'available'
-    if (newStatus == 'Refund Disetujui' &&
-        busId != null &&
-        seatNumbers != null) {
+    final shouldRelease =
+        releaseSeats ||
+        newStatus == 'Refund Disetujui' ||
+        newStatus == 'Refunded';
+    if (shouldRelease && busId != null && seatNumbers != null) {
       final seats = seatNumbers.split(',').map((s) => s.trim()).toList();
       for (var s in seats) {
         if (s.isNotEmpty) {
@@ -716,7 +677,6 @@ class SupabaseService {
 
   // ===================== REPORTS =====================
 
-  /// Stream reports list
   Stream<List<ReportModel>> streamReports() {
     return client
         .from('report')
@@ -725,7 +685,6 @@ class SupabaseService {
         .map((data) => data.map((json) => ReportModel.fromJson(json)).toList());
   }
 
-  /// Create a new report
   Future<ReportModel> createReport({
     required String periodeAwal,
     required String periodeAkhir,
@@ -743,7 +702,6 @@ class SupabaseService {
     return ReportModel.fromJson(res);
   }
 
-  /// Calculate total revenue from payments
   Future<double> calculateTotalRevenue({
     DateTime? startDate,
     DateTime? endDate,
