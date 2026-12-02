@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../../utils/app_routes.dart';
 import '../../home/screens/search_result_screen.dart';
@@ -24,6 +25,12 @@ class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = const TimeOfDay(hour: 6, minute: 30);
 
+  static const Color _navy = Color(0xFF1F3553);
+  static const Color _blue = Color(0xFF5188B1);
+  static const Color _orange = Color(0xFFF28A32);
+  static const Color _background = Color(0xFFF4F7FB);
+  static const Color _textSecondary = Color(0xFF718096);
+
   @override
   void initState() {
     super.initState();
@@ -48,31 +55,52 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (context) {
         int tempPassengers = _selectedPassengers;
+
         return AlertDialog(
-          title: const Text('Pilih Jumlah Penumpang'),
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Pilih Jumlah Penumpang',
+            style: TextStyle(
+              color: _navy,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
+          ),
           content: StatefulBuilder(
             builder: (context, setStateDialog) {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.remove_circle_outline),
+                    icon: const Icon(
+                      Icons.remove_circle_outline,
+                      color: _blue,
+                      size: 30,
+                    ),
                     onPressed: tempPassengers > 1
                         ? () => setStateDialog(() => tempPassengers--)
                         : null,
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
                       '$tempPassengers orang',
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 17,
+                        color: _navy,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.add_circle_outline),
+                    icon: const Icon(
+                      Icons.add_circle_outline,
+                      color: _blue,
+                      size: 30,
+                    ),
                     onPressed: tempPassengers < 10
                         ? () => setStateDialog(() => tempPassengers++)
                         : null,
@@ -83,9 +111,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () =>
-                  navigateBack(context, fallbackRoute: AppRoutes.home),
-              child: const Text('Batal'),
+              onPressed: () => Navigator.pop(context),
+              child: const Text(
+                'Batal',
+                style: TextStyle(color: _textSecondary),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -94,6 +124,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
                 Navigator.pop(context);
               },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _blue,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
               child: const Text('Pilih'),
             ),
           ],
@@ -108,7 +146,20 @@ class _HomeScreenState extends State<HomeScreen> {
       initialDate: _selectedDate,
       firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: _blue,
+              onPrimary: Colors.white,
+              onSurface: _navy,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
+
     if (picked != null && picked != _selectedDate) {
       setState(() {
         _selectedDate = picked;
@@ -120,7 +171,20 @@ class _HomeScreenState extends State<HomeScreen> {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: _selectedTime,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: _blue,
+              onPrimary: Colors.white,
+              onSurface: _navy,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
+
     if (picked != null && picked != _selectedTime) {
       setState(() {
         _selectedTime = picked;
@@ -136,292 +200,374 @@ class _HomeScreenState extends State<HomeScreen> {
         : 'Penumpang';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Row(
-                  children: [
-                    const SizedBox(width: 48),
-                    Expanded(
-                      child: Center(
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          height: 35,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Customer Service',
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          AppPageRoute(
-                            name: AppRoutes.customerService,
-                            builder: (context) => const CustomerServiceScreen(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.support_agent,
-                        color: Color(0xFF3B6291),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 15),
-
-              Text.rich(
-                TextSpan(
-                  style: const TextStyle(
-                    color: Color(0xFF1F3553),
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    height: 1.35,
-                  ),
-                  children: [
-                    const TextSpan(text: 'Halo, '),
-                    TextSpan(
-                      text: userName,
-                      style: const TextStyle(color: Color(0xFF5188B1)),
-                    ),
-                    const TextSpan(text: '.\n'),
-                    const TextSpan(
-                      text: 'Sedang mencari bis?',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 15),
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  'assets/images/istockphoto-1268299100-612x612_1-removebg-preview 1.png',
-                  width: double.infinity,
-                  height: 150,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 150,
-                    color: Colors.blue.shade50,
-                    child: const Center(
-                      child: Icon(
-                        Icons.directions_bus,
-                        size: 50,
-                        color: Color(0xFF3B6291),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-
-              // Form Pencarian Bus
-              Container(
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFC),
-                  borderRadius: BorderRadius.circular(24.0),
-                  border: Border.all(color: Colors.black12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 18,
                 ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildLocationFields(),
-                    const Divider(height: 20, thickness: 0.5),
-
-                    InkWell(
-                      onTap: _showPassengerPicker,
-                      child: _buildInfoRow(
-                        icon: Icons.group_outlined,
-                        iconColor: Colors.black54,
-                        label: 'Penumpang',
-                        value: '$_selectedPassengers orang',
-                      ),
-                    ),
-                    const Divider(height: 20, thickness: 0.5),
-
+                    // HEADER
                     Row(
                       children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: _selectDate,
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 18,
-                                  color: Colors.black54,
-                                ),
-                                const SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Tanggal',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.black54,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}',
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                        const Spacer(),
+                        Image.asset(
+                          'assets/images/logo.png',
+                          height: 38,
+                          fit: BoxFit.contain,
+                        ),
+                        const Spacer(),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFFE5EAF0),
                             ),
                           ),
-                        ),
-                        Container(
-                          height: 30,
-                          width: 1,
-                          color: Colors.grey.shade300,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: InkWell(
-                            onTap: _selectTime,
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.access_time_rounded,
-                                  size: 18,
-                                  color: Colors.black54,
+                          child: IconButton(
+                            tooltip: 'Customer Service',
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                AppPageRoute(
+                                  name: AppRoutes.customerService,
+                                  builder: (context) =>
+                                      const CustomerServiceScreen(),
                                 ),
-                                const SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Pukul',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.black54,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}',
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.support_agent_rounded,
+                              color: _navy,
+                              size: 24,
                             ),
                           ),
                         ),
                       ],
                     ),
+
+                    const SizedBox(height: 28),
+
+                    // GREETING
+                    Text(
+                      'Halo, $userName!',
+                      style: const TextStyle(
+                        color: _navy,
+                        fontSize: 23,
+                        fontWeight: FontWeight.bold,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'Mau bepergian ke mana hari ini?',
+                      style: TextStyle(
+                        color: _textSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // BANNER
+                    Container(
+                      width: double.infinity,
+                      height: 155,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6F0F8),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            right: -8,
+                            top: 0,
+                            bottom: 0,
+                            child: Image.asset(
+                              'assets/images/istockphoto-1268299100-612x612_1-removebg-preview 1.png',
+                              width: 210,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const SizedBox(
+                                  width: 190,
+                                  child: Icon(
+                                    Icons.directions_bus_rounded,
+                                    size: 85,
+                                    color: _blue,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: SizedBox(
+                              width: 190,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: const [
+                                  Text(
+                                    'Perjalanan lebih mudah',
+                                    style: TextStyle(
+                                      color: _navy,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                  SizedBox(height: 7),
+                                  Text(
+                                    'Pesan tiket bus dengan praktis bersama GOEING.',
+                                    style: TextStyle(
+                                      color: Color(0xFF64748B),
+                                      fontSize: 11,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // SEARCH FORM
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFE8EDF3),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _navy.withOpacity(0.05),
+                            blurRadius: 16,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Cari Perjalanan',
+                            style: TextStyle(
+                              color: _navy,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          const Text(
+                            'Tentukan tujuan dan jadwal perjalananmu.',
+                            style: TextStyle(
+                              color: _textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          _buildLocationFields(),
+
+                          const SizedBox(height: 14),
+                          const Divider(
+                            color: Color(0xFFE9EDF2),
+                            height: 1,
+                          ),
+                          const SizedBox(height: 14),
+
+                          // PASSENGERS
+                          InkWell(
+                            onTap: _showPassengerPicker,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 5,
+                              ),
+                              child: _buildInfoRow(
+                                icon: Icons.people_outline_rounded,
+                                iconColor: _blue,
+                                label: 'Penumpang',
+                                value: '$_selectedPassengers orang',
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+                          const Divider(
+                            color: Color(0xFFE9EDF2),
+                            height: 1,
+                          ),
+                          const SizedBox(height: 16),
+
+                          // DATE AND TIME
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildDateTimeItem(
+                                  icon: Icons.calendar_month_outlined,
+                                  label: 'Tanggal',
+                                  value:
+                                      '${_selectedDate.day.toString().padLeft(2, '0')}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.year}',
+                                  onTap: _selectDate,
+                                ),
+                              ),
+                              Container(
+                                height: 42,
+                                width: 1,
+                                color: const Color(0xFFE5EAF0),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildDateTimeItem(
+                                  icon: Icons.access_time_rounded,
+                                  label: 'Pukul',
+                                  value:
+                                      '${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}',
+                                  onTap: _selectTime,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // SEARCH BUTTON
+                          SizedBox(
+                            width: double.infinity,
+                            height: 49,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                if (_fromController.text.isEmpty ||
+                                    _toController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Pilih kota asal dan tujuan terlebih dahulu.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                if (_fromController.text.trim() ==
+                                    _toController.text.trim()) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Kota asal dan tujuan tidak boleh sama.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                final formattedDate =
+                                    '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
+
+                                Navigator.push(
+                                  context,
+                                  AppPageRoute(
+                                    name: AppRoutes.searchResults,
+                                    arguments: {
+                                      'initialFrom': _fromController.text.trim(),
+                                      'initialTo': _toController.text.trim(),
+                                      'initialDate': formattedDate,
+                                      'passengers': _selectedPassengers,
+                                    },
+                                    builder: (context) => SearchResultScreen(
+                                      initialFrom: _fromController.text.trim(),
+                                      initialTo: _toController.text.trim(),
+                                      initialDate: formattedDate,
+                                      passengers: _selectedPassengers,
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.search_rounded,
+                                size: 20,
+                              ),
+                              label: const Text(
+                                'Cari Bus',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _blue,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-
-              // Tombol Cari
-              Center(
-                child: SizedBox(
-                  width: 200,
-                  height: 45,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_fromController.text.isEmpty ||
-                          _toController.text.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Pilih kota asal dan tujuan terlebih dahulu.',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      final formattedDate =
-                          '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
-                      Navigator.push(
-                        context,
-                        AppPageRoute(
-                          name: AppRoutes.searchResults,
-                          arguments: {
-                            'initialFrom': _fromController.text.trim(),
-                            'initialTo': _toController.text.trim(),
-                            'initialDate': formattedDate,
-                            'passengers': _selectedPassengers,
-                          },
-                          builder: (context) => SearchResultScreen(
-                            initialFrom: _fromController.text.trim(),
-                            initialTo: _toController.text.trim(),
-                            initialDate: formattedDate,
-                            passengers: _selectedPassengers,
-                          ),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF5188B1),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                    ),
-                    child: const Text(
-                      'Cari',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
+
+      // BOTTOM NAVIGATION
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+          color: Colors.white,
+          border: const Border(
+            top: BorderSide(
+              color: Color(0xFFE8EDF3),
+              width: 1,
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 8,
+              offset: const Offset(0, -3),
+            ),
+          ],
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          selectedItemColor: const Color(0xFF3B6291),
-          unselectedItemColor: Colors.black,
+          selectedItemColor: _blue,
+          unselectedItemColor: const Color(0xFF94A3B8),
           showSelectedLabels: false,
           showUnselectedLabels: false,
           backgroundColor: Colors.white,
           elevation: 0,
+          type: BottomNavigationBarType.fixed,
           onTap: (index) {
             setState(() {
               _currentIndex = index;
             });
+
             if (index == 1) {
               Navigator.push(
                 context,
@@ -442,15 +588,15 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           items: const [
             BottomNavigationBarItem(
-              icon: Icon(Icons.search, size: 28),
+              icon: Icon(Icons.search_rounded, size: 27),
               label: 'Search',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.article_outlined, size: 28),
+              icon: Icon(Icons.article_outlined, size: 27),
               label: 'History',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded, size: 28),
+              icon: Icon(Icons.person_outline_rounded, size: 27),
               label: 'Account',
             ),
           ],
@@ -459,6 +605,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // LOCATION FIELDS
   Widget _buildLocationFields() {
     return FutureBuilder<List<String>>(
       future: _locationsFuture,
@@ -469,7 +616,10 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 'Gagal memuat kota dari Supabase: ${snapshot.error}',
-                style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
+                ),
               ),
               TextButton.icon(
                 onPressed: _reloadLocations,
@@ -484,15 +634,18 @@ class _HomeScreenState extends State<HomeScreen> {
           return Column(
             children: [
               _buildLocationDropdownRow(
-                icon: Icons.location_on,
+                icon: Icons.trip_origin_rounded,
                 label: 'Dari',
                 hintText: 'Memuat kota...',
                 locations: const [],
                 controller: _fromController,
               ),
-              const Divider(height: 20, thickness: 0.5),
+              const Divider(
+                color: Color(0xFFE9EDF2),
+                height: 22,
+              ),
               _buildLocationDropdownRow(
-                icon: Icons.adjust,
+                icon: Icons.location_on_outlined,
                 label: 'Ke',
                 hintText: 'Memuat kota...',
                 locations: const [],
@@ -503,12 +656,16 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         final locations = snapshot.data ?? const <String>[];
+
         if (locations.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
               'Belum ada kota asal atau tujuan pada data bus.',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 12,
+              ),
             ),
           );
         }
@@ -516,15 +673,18 @@ class _HomeScreenState extends State<HomeScreen> {
         return Column(
           children: [
             _buildLocationDropdownRow(
-              icon: Icons.location_on,
+              icon: Icons.trip_origin_rounded,
               label: 'Dari',
               hintText: 'Pilih kota asal',
               locations: locations,
               controller: _fromController,
             ),
-            const Divider(height: 20, thickness: 0.5),
+            const Divider(
+              color: Color(0xFFE9EDF2),
+              height: 22,
+            ),
             _buildLocationDropdownRow(
-              icon: Icons.adjust,
+              icon: Icons.location_on_outlined,
               label: 'Ke',
               hintText: 'Pilih kota tujuan',
               locations: locations,
@@ -536,6 +696,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // LOCATION DROPDOWN
   Widget _buildLocationDropdownRow({
     required IconData icon,
     required String label,
@@ -546,8 +707,20 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 18, color: Colors.black),
-        const SizedBox(width: 10),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF2F8),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            icon,
+            size: 19,
+            color: _blue,
+          ),
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -556,8 +729,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 label,
                 style: const TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
+                  fontWeight: FontWeight.w600,
+                  color: _textSecondary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -567,30 +740,32 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? controller.text
                       : null,
                   isExpanded: true,
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: _blue,
+                  ),
                   hint: Text(
                     hintText,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade400,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF9AA6B2),
                       fontWeight: FontWeight.normal,
                     ),
                   ),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    color: _navy,
                   ),
-                  items: locations
-                      .map(
-                        (location) => DropdownMenuItem<String>(
-                          value: location,
-                          child: Text(
-                            location,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                      .toList(),
+                  items: locations.map((location) {
+                    return DropdownMenuItem<String>(
+                      value: location,
+                      child: Text(
+                        location,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
                   onChanged: locations.isEmpty
                       ? null
                       : (location) {
@@ -607,6 +782,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // PASSENGER INFO
   Widget _buildInfoRow({
     required IconData icon,
     required Color iconColor,
@@ -615,31 +791,107 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: iconColor),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF2F8),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            icon,
+            size: 19,
+            color: iconColor,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: _textSecondary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: _navy,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: _blue,
+        ),
+      ],
+    );
+  }
+
+  // DATE AND TIME ITEM
+  Widget _buildDateTimeItem({
+    required IconData icon,
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
           children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF2F8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: _blue,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _navy,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }

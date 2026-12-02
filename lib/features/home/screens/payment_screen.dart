@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../../utils/app_routes.dart';
 import 'detail_payment_screen.dart';
@@ -21,6 +22,11 @@ class PaymentScreen extends StatefulWidget {
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
+  static const Color _navy = Color(0xFF1F3553);
+  static const Color _blue = Color(0xFF5188B1);
+  static const Color _orange = Color(0xFFF28A32);
+  static const Color _background = Color(0xFFF4F7FB);
+
   String _selectedPaymentMethod = 'Credit Card';
   BusModel? _currentBus;
   bool _isLoading = true;
@@ -34,154 +40,326 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Future<void> _initBus() async {
     if (widget.bus != null) {
       _currentBus = widget.bus;
-      setState(() => _isLoading = false);
-    } else {
-      final buses = await SupabaseService.instance.getBuses();
-      if (buses.isNotEmpty) {
-        _currentBus = buses.first;
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
-      setState(() => _isLoading = false);
+    } else {
+      try {
+        final buses = await SupabaseService.instance.getBuses();
+
+        if (!mounted) return;
+
+        if (buses.isNotEmpty) {
+          _currentBus = buses.first;
+        }
+
+        setState(() => _isLoading = false);
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _isLoading = false);
+      }
     }
+  }
+
+  String _formatPrice(double price) {
+    return 'IDR ${price.toStringAsFixed(0).replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]}.',
+        )}';
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: _background,
+        body: Center(
+          child: CircularProgressIndicator(color: _blue),
+        ),
+      );
     }
 
-    final totalPrice = widget.totalAmount;
-    final totalPriceStr =
-        'IDR ${totalPrice.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
+    final totalPriceStr = _formatPrice(widget.totalAmount);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Row(
+        child: Column(
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              child: Row(
                 children: [
-                  IconButton(
-                    onPressed: () =>
-                        navigateBack(context, fallbackRoute: AppRoutes.home),
-                    icon: const Icon(
-                      Icons.arrow_back,
-                      color: Color(0xFF5188B1),
+                  InkWell(
+                    onTap: () => navigateBack(
+                      context,
+                      fallbackRoute: AppRoutes.home,
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Payment',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3B6291),
-                        ),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: _navy,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 24),
+                  const Expanded(
+                    child: Text(
+                      'Payment',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: _navy,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 42),
                 ],
               ),
-              const SizedBox(height: 25),
+            ),
 
-              // Card Ringkasan Total Pembayaran
-              Container(
-                padding: const EdgeInsets.all(20.0),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFC),
-                  borderRadius: BorderRadius.circular(24.0),
-                  border: Border.all(color: Colors.black12),
-                ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Payment Summary
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        color: _navy,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: const Icon(
+                                  Icons.receipt_long_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Text(
+                                'Payment Summary',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          Text(
+                            'Total Payment',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.white.withOpacity(0.7),
+                            ),
+                          ),
+
+                          const SizedBox(height: 7),
+
+                          Text(
+                            totalPriceStr,
+                            style: const TextStyle(
+                              fontSize: 27,
+                              fontWeight: FontWeight.bold,
+                              color: _orange,
+                            ),
+                          ),
+
+                          const SizedBox(height: 18),
+
+                          Divider(
+                            color: Colors.white.withOpacity(0.2),
+                            height: 1,
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Selected Seats',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.white.withOpacity(0.7),
+                                ),
+                              ),
+                              Text(
+                                '${widget.selectedSeats.length} Seats',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          if (widget.selectedSeats.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 7,
+                              runSpacing: 7,
+                              children: widget.selectedSeats.map((seat) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.12),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    seat,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // Payment Method Title
+                    const Text(
+                      'Payment Method',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: _navy,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
                     Text(
-                      'Total Payment:',
+                      'Choose your preferred payment method',
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      totalPriceStr,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFD97706),
+
+                    const SizedBox(height: 18),
+
+                    // Credit Card
+                    _buildPaymentCard(
+                      title: 'Credit Card',
+                      subtitle: 'Pay using your credit or debit card',
+                      icon: Icons.credit_card_rounded,
+                      isSelected: _selectedPaymentMethod == 'Credit Card',
+                      onTap: () {
+                        setState(() {
+                          _selectedPaymentMethod = 'Credit Card';
+                        });
+                        _proceedToDetail();
+                      },
+                    ),
+
+                    const SizedBox(height: 13),
+
+                    // E-Wallet
+                    _buildPaymentCard(
+                      title: 'GoPay / E-Wallet',
+                      subtitle: 'Pay using your digital wallet',
+                      icon: Icons.account_balance_wallet_outlined,
+                      isSelected: _selectedPaymentMethod == 'GoPay',
+                      onTap: () {
+                        setState(() {
+                          _selectedPaymentMethod = 'GoPay';
+                        });
+                        _proceedToDetail();
+                      },
+                    ),
+
+                    const SizedBox(height: 13),
+
+                    // Bank Transfer
+                    _buildPaymentCard(
+                      title: 'Bank Transfer',
+                      subtitle: 'BCA / Mandiri',
+                      icon: Icons.account_balance_outlined,
+                      isSelected: _selectedPaymentMethod == 'Bank Transfer',
+                      onTap: () {
+                        setState(() {
+                          _selectedPaymentMethod = 'Bank Transfer';
+                        });
+                        _proceedToDetail();
+                      },
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    // Security Information
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF2F8),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14.0),
-                      child: Divider(height: 1, thickness: 0.5),
-                    ),
-                    Text(
-                      'Pilih salah satu metode pembayaran di bawah',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade500,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            color: _blue,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Text(
+                              'Your payment information is handled securely. '
+                              'Please make sure your selected payment method is correct.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.5,
+                                color: _navy.withOpacity(0.8),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 25),
-
-              const Text(
-                'Payment Method',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 15),
-
-              // Opsi 1: Credit Card
-              _buildPaymentCard(
-                title: 'Credit Card',
-                icon: Icons.credit_card,
-                isSelected: _selectedPaymentMethod == 'Credit Card',
-                onTap: () {
-                  setState(() => _selectedPaymentMethod = 'Credit Card');
-                  _proceedToDetail();
-                },
-              ),
-              const SizedBox(height: 12),
-
-              // Opsi 2: GoPay / E-Wallet
-              _buildPaymentCard(
-                title: 'GoPay / E-Wallet',
-                icon: Icons.account_balance_wallet_outlined,
-                isSelected: _selectedPaymentMethod == 'GoPay',
-                onTap: () {
-                  setState(() => _selectedPaymentMethod = 'GoPay');
-                  _proceedToDetail();
-                },
-              ),
-              const SizedBox(height: 12),
-
-              // Opsi 3: Bank Transfer
-              _buildPaymentCard(
-                title: 'Bank Transfer (BCA / Mandiri)',
-                icon: Icons.account_balance_outlined,
-                isSelected: _selectedPaymentMethod == 'Bank Transfer',
-                onTap: () {
-                  setState(() => _selectedPaymentMethod = 'Bank Transfer');
-                  _proceedToDetail();
-                },
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -189,6 +367,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _proceedToDetail() {
     if (_currentBus == null) return;
+
     Navigator.push(
       context,
       AppPageRoute(
@@ -211,38 +390,85 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Widget _buildPaymentCard({
     required String title,
+    required String subtitle,
     required IconData icon,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      borderRadius: BorderRadius.circular(17),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF0F4F8) : const Color(0xFFF9FAFC),
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(17),
           border: Border.all(
-            color: isSelected ? const Color(0xFF5188B1) : Colors.black12,
-            width: isSelected ? 1.5 : 1,
+            color: isSelected ? _blue : const Color(0xFFE5EAF0),
+            width: isSelected ? 1.6 : 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: _navy.withOpacity(0.035),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFF5188B1), size: 24),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? const Color(0xFFEAF2F8)
+                    : _background,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                icon,
+                color: _blue,
+                size: 24,
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+
+            const SizedBox(width: 14),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: _navy,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            Icon(
+              isSelected
+                  ? Icons.check_circle_rounded
+                  : Icons.arrow_forward_ios_rounded,
+              size: isSelected ? 21 : 16,
+              color: isSelected ? _blue : Colors.grey.shade400,
+            ),
           ],
         ),
       ),

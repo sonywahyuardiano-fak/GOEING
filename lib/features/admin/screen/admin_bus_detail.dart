@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+
 import '../../../utils/app_routes.dart';
 import '../../admin/screen/admin_seat_layout_screen.dart';
 import '../../../models/bus_model.dart';
@@ -10,21 +12,51 @@ class BusDetailScreen extends StatelessWidget {
 
   const BusDetailScreen({super.key, this.bus});
 
+  static const Color navy = Color(0xFF18365B);
+  static const Color blue = Color(0xFF5188B1);
+  static const Color orange = Color(0xFFF28A32);
+  static const Color background = Color(0xFFF4F7FB);
+
   @override
   Widget build(BuildContext context) {
     if (bus == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Detail Bus Admin')),
+        backgroundColor: background,
+        appBar: AppBar(
+          title: const Text(
+            'Detail Bus',
+            style: TextStyle(
+              color: navy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: Colors.white,
+          foregroundColor: navy,
+          elevation: 0,
+        ),
         body: FutureBuilder<List<BusModel>>(
           future: SupabaseService.instance.getBuses(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                child: CircularProgressIndicator(color: navy),
+              );
             }
+
+            if (snapshot.hasError) {
+              return const Center(
+                child: Text('Gagal memuat data bus.'),
+              );
+            }
+
             final buses = snapshot.data ?? [];
+
             if (buses.isEmpty) {
-              return const Center(child: Text('Data bus tidak ditemukan.'));
+              return const Center(
+                child: Text('Data bus tidak ditemukan.'),
+              );
             }
+
             return _AdminBusDetailContent(bus: buses.first);
           },
         ),
@@ -40,351 +72,591 @@ class _AdminBusDetailContent extends StatelessWidget {
 
   const _AdminBusDetailContent({required this.bus});
 
-  @override
-  Widget build(BuildContext context) {
-    final priceStr =
-        'IDR ${bus.hargaTiket.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
+  static const Color navy = Color(0xFF18365B);
+  static const Color blue = Color(0xFF5188B1);
+  static const Color orange = Color(0xFFF28A32);
+  static const Color background = Color(0xFFF4F7FB);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Image
-            Stack(
+  String get priceStr {
+    final formatted = bus.hargaTiket
+        .toStringAsFixed(0)
+        .replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]}.',
+        );
+
+    return 'IDR $formatted';
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return SizedBox(
+      height: 230,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/byd-adl-enviro200ev-2-resized 1.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: navy,
+                child: const Center(
+                  child: Icon(
+                    Icons.directions_bus,
+                    size: 75,
+                    color: Colors.white,
+                  ),
+                ),
+              );
+            },
+          ),
+
+          // Lapisan gelap agar header lebih jelas
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withOpacity(0.35),
+                  Colors.transparent,
+                  navy.withOpacity(0.75),
+                ],
+              ),
+            ),
+          ),
+
+          // Tombol kembali
+          Positioned(
+            top: 12,
+            left: 18,
+            child: SafeArea(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.35),
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    navigateBack(
+                      context,
+                      fallbackRoute: AppRoutes.adminHome,
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Informasi nomor bus
+          Positioned(
+            left: 22,
+            right: 22,
+            bottom: 22,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  'assets/images/byd-adl-enviro200ev-2-resized 1.png',
-                  width: double.infinity,
-                  height: 220,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 220,
-                    color: const Color(0xFF1F3553),
-                    child: const Center(
-                      child: Icon(
-                        Icons.directions_bus,
-                        size: 60,
-                        color: Colors.white,
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: orange,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'DETAIL ARMADA',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
                     ),
                   ),
                 ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 8.0,
-                    ),
-                    child: CircleAvatar(
-                      backgroundColor: Colors.black.withOpacity(0.4),
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
-                        onPressed: () => navigateBack(
-                          context,
-                          fallbackRoute: AppRoutes.adminHome,
-                        ),
-                      ),
-                    ),
+                const SizedBox(height: 9),
+                Text(
+                  bus.nomorBus,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 30,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1F3553),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        bus.nomorBus,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  '${bus.tanggal} • ${bus.waktu}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
+          color: navy,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRouteCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.025),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'KOTA ASAL',
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  bus.asal,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.access_time,
+                      size: 14,
+                      color: blue,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      bus.waktu,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: orange,
+                  size: 27,
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 5),
+                  width: 35,
+                  height: 2,
+                  color: Colors.grey.shade300,
+                ),
+              ],
+            ),
+          ),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const Text(
+                  'KOTA TUJUAN',
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  bus.tujuan,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Tujuan perjalanan',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSeatStatus() {
+    return StreamBuilder<List<SeatModel>>(
+      stream: SupabaseService.instance.streamSeats(bus.idBus),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return Container(
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Center(
+              child: CircularProgressIndicator(color: navy),
+            ),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Text(
+              'Gagal memuat status kursi.',
+              style: TextStyle(color: Colors.red),
+            ),
+          );
+        }
+
+        final seats = snapshot.data ?? [];
+
+        final availableCount =
+            seats.where((seat) => seat.isAvailable).length;
+
+        final reservedCount =
+            seats.where((seat) => seat.isReserved).length;
+
+        final totalCount = seats.isNotEmpty ? seats.length : 29;
+
+        return Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 20,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.025),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildSeatItem(
+                  value: '$availableCount',
+                  label: 'Tersedia',
+                  color: Colors.green,
+                  icon: Icons.event_seat_outlined,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 55,
+                color: Colors.grey.shade200,
+              ),
+              Expanded(
+                child: _buildSeatItem(
+                  value: '$reservedCount',
+                  label: 'Terisi / Dipesan',
+                  color: Colors.redAccent,
+                  icon: Icons.event_seat,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 55,
+                color: Colors.grey.shade200,
+              ),
+              Expanded(
+                child: _buildSeatItem(
+                  value: '$totalCount',
+                  label: 'Total Kursi',
+                  color: navy,
+                  icon: Icons.airline_seat_recline_normal,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSeatItem({
+    required String value,
+    required String label,
+    required Color color,
+    required IconData icon,
+  }) {
+    return Column(
+      children: [
+        Icon(
+          icon,
+          size: 20,
+          color: color,
+        ),
+        const SizedBox(height: 7),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 10,
+            color: Colors.black54,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFacilitiesCard() {
+    final facilities =
+        bus.deskripsiFasilitas != null &&
+                bus.deskripsiFasilitas!.trim().isNotEmpty
+            ? bus.deskripsiFasilitas!
+            : 'AC, Reclining Seat, Audio, Charging Port';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF3E8),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.wifi,
+              color: orange,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Text(
+              facilities,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.6,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPriceCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8F0),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFFFE5C9),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 43,
+            height: 43,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFE8D1),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.payments_outlined,
+              color: orange,
+              size: 23,
+            ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Harga per Tiket',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  priceStr,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFD97706),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSeatButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          Navigator.push(
+            context,
+            AppPageRoute(
+              name: AppRoutes.adminSeatLayout,
+              arguments: busRouteData(bus),
+              builder: (context) => AdminSeatLayoutScreen(bus: bus),
+            ),
+          );
+        },
+        icon: const Icon(
+          Icons.event_seat_outlined,
+          color: Colors.white,
+          size: 21,
+        ),
+        label: const Text(
+          'Kelola Denah Kursi Bus',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: navy,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: background,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(context),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 30),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    bus.tanggal,
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Nomor Bus: ${bus.nomorBus}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
+                  _buildSectionTitle('Informasi Perjalanan'),
+                  _buildRouteCard(),
 
-                  // Card Rute
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF9FAFC),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.black12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              bus.asal,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F3553),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              bus.waktu,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: const [
-                            Icon(Icons.circle, size: 8, color: Colors.black54),
-                            Text(
-                              ' --------> ',
-                              style: TextStyle(color: Colors.black45),
-                            ),
-                            Icon(
-                              Icons.location_on,
-                              size: 16,
-                              color: Colors.black54,
-                            ),
-                          ],
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              bus.tujuan,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F3553),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Tujuan',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey.shade500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 25),
 
-                  // Ketersediaan Kursi
-                  const Text(
-                    'Status Kursi (Realtime)',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  StreamBuilder<List<SeatModel>>(
-                    stream: SupabaseService.instance.streamSeats(bus.idBus),
-                    builder: (context, snapshot) {
-                      final seats = snapshot.data ?? [];
-                      final availableCount = seats
-                          .where((s) => s.isAvailable)
-                          .length;
-                      final reservedCount = seats
-                          .where((s) => s.isReserved)
-                          .length;
-                      final totalCount = seats.isNotEmpty ? seats.length : 29;
+                  _buildSectionTitle('Status Kursi (Realtime)'),
+                  _buildSeatStatus(),
 
-                      return Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF9FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.black12),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  '$availableCount',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green,
-                                  ),
-                                ),
-                                const Text(
-                                  'Tersedia',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              width: 1,
-                              height: 30,
-                              color: Colors.grey.shade300,
-                            ),
-                            Column(
-                              children: [
-                                Text(
-                                  '$reservedCount',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                const Text(
-                                  'Terisi / Dipesan',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              width: 1,
-                              height: 30,
-                              color: Colors.grey.shade300,
-                            ),
-                            Column(
-                              children: [
-                                Text(
-                                  '$totalCount',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                                const Text(
-                                  'Total Kursi',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 25),
 
-                  // Fasilitas
-                  const Text(
-                    'Fasilitas Bus',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    bus.deskripsiFasilitas != null &&
-                            bus.deskripsiFasilitas!.isNotEmpty
-                        ? bus.deskripsiFasilitas!
-                        : 'AC, Reclining Seat, Audio, Charging Port',
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
-                  ),
-                  const SizedBox(height: 16),
+                  _buildSectionTitle('Fasilitas Bus'),
+                  _buildFacilitiesCard(),
 
-                  // Harga per Tiket
-                  Text(
-                    'Harga Tiket: $priceStr',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFD97706),
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20.0),
-                    child: Divider(height: 1, thickness: 0.5),
-                  ),
+                  const SizedBox(height: 22),
 
-                  // Tombol Kelola Denah Kursi
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          AppPageRoute(
-                            name: AppRoutes.adminSeatLayout,
-                            arguments: busRouteData(bus),
-                            builder: (context) =>
-                                AdminSeatLayoutScreen(bus: bus),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1F3553),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                      ),
-                      child: const Text(
-                        'Kelola Denah Kursi Bus',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 30),
+                  _buildPriceCard(),
+
+                  const SizedBox(height: 25),
+
+                  _buildSeatButton(context),
                 ],
               ),
             ),
